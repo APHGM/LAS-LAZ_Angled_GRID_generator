@@ -1,0 +1,118 @@
+{
+  "id": "geocentroid-gis-tools",
+  "name": "GIS Tools",
+  "version": "1.3.0",
+  "description": "Assign an EPSG projection to selected layers, merge all loaded layers into one with source name as attribute, export layers to DXF with labels, and load web tile basemaps (Google, Bing, OSM, ESRI).",
+  "author": "Arun Prashad",
+  "homepage": "https://geocentroid.ai",
+  "license": "MIT",
+  "runtime": "process",
+  "python": {
+    "version": "3.12",
+    "requirements": "requirements.txt"
+  },
+  "run": {
+    "windows": ["python", "main.py"],
+    "default": ["python3", "main.py"]
+  },
+  "permissions": ["edit", "files", "network"],
+  "commands": [
+    {
+      "id": "set-projection",
+      "label": "Set\nProjection",
+      "help": "Assign the EPSG projection to all selected layers (or the active layer if none selected). Select from the panel tree, or run with {\"epsg\": 4326} from a script.",
+      "icon": "zoom_full",
+      "params": "{\"epsg\"?: \"EPSG code number or EPSG:XXXX string\", \"layer\"?: \"layer name or id\"}"
+    },
+    {
+      "id": "merge-layers",
+      "label": "Merge All\nLayers",
+      "help": "Merge all loaded vector layers into one. Each feature gains a 'source_layer' attribute with the source layer name.",
+      "icon": "buffer",
+      "params": "{\"name\"?: \"output layer name (default: Merged)\"}"
+    },
+    {
+      "id": "export-dxf",
+      "label": "Export\nDXF",
+      "help": "Export selected (or all) vector layers to a DXF file on the Desktop. Each layer becomes a named DXF layer; polygon centroids get text labels. Run with {\"path\": \"C:/out.dxf\"} to set the output path.",
+      "icon": "stats",
+      "params": "{\"path\"?: \"output .dxf file path (default: Desktop/export_YYYYMMDD_HHMMSS.dxf)\", \"label_field\"?: \"feature attribute to use as label (default: layer name)\"}"
+    },
+    {
+      "id": "load-basemap",
+      "label": "Load\nBasemap",
+      "help": "Add a web tile basemap to the map. Select a provider from the panel tree, then click Load Basemap. Run with {\"basemap\": \"osm\"} to load a specific one by key.",
+      "icon": "tile",
+      "params": "{\"basemap\"?: \"basemap key (e.g. osm, google_satellite, google_terrain, bing_aerial)\"}"
+    },
+    {
+      "id": "panel-state",
+      "label": "Refresh\nPanel",
+      "help": "Refresh the GIS Tools panel.",
+      "icon": "stats",
+      "params": "{}"
+    }
+  ],
+  "panel": {
+    "title": "GIS Tools",
+    "icon": "stats",
+    "help": "Assign a projection, merge layers, or export to DXF.",
+    "state": "panel-state",
+    "items": [
+      {
+        "kind": "text",
+        "id": "layer-info",
+        "label": "Active Layer",
+        "text": "Open a project to see layers."
+      },
+      {
+        "kind": "tree",
+        "id": "epsg-tree",
+        "label": "Select EPSG Projection",
+        "search": true
+      },
+      {
+        "kind": "button",
+        "id": "apply-btn",
+        "command": "set-projection",
+        "label": "Set Projection on Selected Layers"
+      },
+      {
+        "kind": "text",
+        "id": "proj-status",
+        "label": "Projection Status",
+        "text": ""
+      },
+      {
+        "kind": "tree",
+        "id": "basemap-tree",
+        "label": "Select Basemap",
+        "search": true
+      },
+      {
+        "kind": "button",
+        "id": "basemap-btn",
+        "command": "load-basemap",
+        "label": "Load Selected Basemap"
+      },
+      {
+        "kind": "button",
+        "id": "merge-btn",
+        "command": "merge-layers",
+        "label": "Merge All Layers"
+      },
+      {
+        "kind": "button",
+        "id": "dxf-btn",
+        "command": "export-dxf",
+        "label": "Export DXF (pick EPSG above, then save)"
+      },
+      {
+        "kind": "text",
+        "id": "action-status",
+        "label": "Status",
+        "text": ""
+      }
+    ]
+  }
+}
