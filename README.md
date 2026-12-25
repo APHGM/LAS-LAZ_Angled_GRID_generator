@@ -1,4 +1,4 @@
-# LAZ / LAS Grid Generator — v1.1
+# LAZ / LAS Grid Generator — v1.2
 
 A Python GUI application for generating survey-grade grid points from LAZ/LAS point cloud files.  
 Supports angle-based grids, DXF centreline chainage grids, and DXF point elevation updates.
@@ -39,6 +39,22 @@ points (~2 GB RAM); raise the grid size if you need less.
 
 ---
 
+## v1.2 additions
+
+- **Flag column** — every output CSV ends with `Flag`: `1` = elevation from the selected
+  class(es), `2` = from a fallback class, `0` = no data within the search radius (Z is written as 0).
+- **Fallback classes** — `process(..., fallback_classes=[...])`. Where no selected-class point is in
+  range, the nearest fallback-class point is used and flagged `2`. Codes vary by client
+  (e.g. road = 11, unclassified = 1), so pass what the delivery actually contains.
+- **Footprint clip (angle mode)** — grid points outside the survey's data footprint are dropped.
+  The footprint is built from *all* classes at 10 m cells with interior holes filled, so roads,
+  buildings or water inside the survey stay in the grid as `Flag=0` points instead of being clipped.
+- **DXF layers** — `GRID_POINTS` (Flag 1), `FALLBACK_Z` (Flag 2, orange), `ZERO_HEIGHT` (Flag 0, red).
+- **`scan_classes.py`** — run on a new client delivery to see which class codes it contains:
+  `python scan_classes.py "D:\\Deliveries\\ClientX" --per-file`
+
+---
+
 ## Requirements
 
 ```
@@ -62,7 +78,7 @@ pip install -r requirements_clean.txt
 ### Run from source
 
 ```bash
-python laz_grid_generator_gui_v1.1.py
+python laz_grid_generator_gui_v1.2.py
 ```
 
 ### Build standalone EXE
@@ -71,7 +87,7 @@ python laz_grid_generator_gui_v1.1.py
 build_clean.bat
 ```
 
-Output: `dist\LAZ_Grid_Generator_Clean_v1.1.exe`
+Output: `dist\LAZ_Grid_Generator_Clean_v1.2.exe`
 
 ---
 
