@@ -1,4 +1,4 @@
-# LAZ / LAS Grid Generator — v0.8
+# LAZ / LAS Grid Generator — v1.1
 
 A Python GUI application for generating survey-grade grid points from LAZ/LAS point cloud files.  
 Supports angle-based grids, DXF centreline chainage grids, and DXF point elevation updates.
@@ -18,6 +18,24 @@ Supports angle-based grids, DXF centreline chainage grids, and DXF point elevati
 | **CSV + DXF export** | Output grid points as CSV and/or DXF POINT entities |
 | **Elevation update** | Read POINT entities from a DXF, assign elevations from LAZ, output XYZ CSV and/or updated DXF |
 | **Standalone EXE** | PyInstaller build via `build_clean.bat` |
+
+---
+
+## Low-memory design (v1.1)
+
+Earlier versions loaded every LAZ point into RAM and built one KD-tree over the
+whole cloud, which needed a 64–128 GB workstation for large surveys. v1.1 streams
+the cloud instead:
+
+- The grid is generated first; the point cloud is then read in 1M-point chunks.
+- Only points near a grid point are kept, and only a small per-chunk KD-tree is built.
+- Tiles whose header extent is far from the grid are skipped without being read.
+- Angle mode does one extra cheap pass to find the rotated extent of the points.
+
+Peak RAM is about `grid points × 40 bytes` plus a few hundred MB, **independent of
+point-cloud size** (25M points: 2.1 GB → 0.3 GB, and faster). Results match v1.0
+(apart from exact equal-distance ties). Largest angle grid is still capped at 50M
+points (~2 GB RAM); raise the grid size if you need less.
 
 ---
 
@@ -44,7 +62,7 @@ pip install -r requirements_clean.txt
 ### Run from source
 
 ```bash
-python laz_grid_generator_gui_v0.8.py
+python laz_grid_generator_gui_v1.1.py
 ```
 
 ### Build standalone EXE
@@ -53,7 +71,7 @@ python laz_grid_generator_gui_v0.8.py
 build_clean.bat
 ```
 
-Output: `dist\LAZ_Grid_Generator_Clean_v0.8.exe`
+Output: `dist\LAZ_Grid_Generator_Clean_v1.1.exe`
 
 ---
 
